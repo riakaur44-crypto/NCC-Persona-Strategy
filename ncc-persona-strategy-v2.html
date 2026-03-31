@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NCC Persona Strategy v2 — Britannia & Imperial Suites</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1f3d;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --brit-blue: #1a3a6b;
+    --brit-accent: #4a90c4;
+    --imp-green: #1a3d2b;
+    --imp-accent: #5aab7c;
+    --cream: #faf7f2;
+    --mid: #f0ebe2;
+    --text: #2a2a2a;
+    --muted: #6b6b6b;
+    --white: #ffffff;
+    --tier1: #b91c1c;
+    --tier2: #d97706;
+    --tier3: #15803d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); font-size: 15px; line-height: 1.7; }
+
+  /* COVER */
+  .cover { background: var(--navy); color: var(--white); padding: 80px 60px 60px; position: relative; overflow: hidden; }
+  .cover::before { content: ''; position: absolute; top: -60px; right: -60px; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(201,168,76,0.18) 0%, transparent 70%); }
+  .cover-label { font-size: 11px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); margin-bottom: 18px; }
+  .cover h1 { font-family: 'Playfair Display', serif; font-size: clamp(32px, 5vw, 54px); font-weight: 900; line-height: 1.1; margin-bottom: 16px; max-width: 700px; }
+  .cover-sub { font-size: 16px; color: rgba(255,255,255,0.68); max-width: 580px; margin-bottom: 12px; }
+  .cover-version { display: inline-block; padding: 4px 12px; background: rgba(201,168,76,0.25); border: 1px solid rgba(201,168,76,0.5); border-radius: 20px; font-size: 12px; color: var(--gold); margin-bottom: 36px; }
+  .cover-stats { display: flex; gap: 36px; flex-wrap: wrap; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 36px; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 34px; font-weight: 700; color: var(--gold); line-height: 1; }
+  .stat-label { font-size: 12px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+
+  /* NAV */
+  .tab-nav { background: var(--white); border-bottom: 2px solid var(--mid); display: flex; position: sticky; top: 0; z-index: 100; overflow-x: auto; }
+  .tab-btn { padding: 16px 24px; font-size: 13px; font-weight: 600; letter-spacing: 0.5px; color: var(--muted); background: none; border: none; border-bottom: 3px solid transparent; margin-bottom: -2px; cursor: pointer; white-space: nowrap; transition: color 0.2s, border-color 0.2s; }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--navy); border-bottom-color: var(--gold); }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 60px 40px; }
+  h2 { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+  h3 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--navy); margin-bottom: 10px; }
+  h4 { font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .section-intro { font-size: 15.5px; color: var(--muted); margin-bottom: 44px; max-width: 720px; border-bottom: 1px solid var(--mid); padding-bottom: 28px; }
+
+  /* INDUSTRY TABLE */
+  .industry-section { margin-bottom: 56px; }
+  .tier-label { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 10px 16px; border-radius: 8px; }
+  .tier-label.t1 { background: #fef2f2; border-left: 4px solid var(--tier1); }
+  .tier-label.t2 { background: #fffbeb; border-left: 4px solid var(--tier2); }
+  .tier-label.t3 { background: #f0fdf4; border-left: 4px solid var(--tier3); }
+  .tier-badge { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border-radius: 20px; }
+  .tier-badge.t1 { background: var(--tier1); color: white; }
+  .tier-badge.t2 { background: var(--tier2); color: white; }
+  .tier-badge.t3 { background: var(--tier3); color: white; }
+  .tier-title { font-size: 13px; font-weight: 600; color: var(--text); }
+
+  .data-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 28px; font-size: 13.5px; }
+  .data-table thead tr th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; color: var(--white); }
+  .data-table thead tr.brit-head th { background: var(--brit-blue); }
+  .data-table thead tr.imp-head th { background: var(--imp-green); }
+  .data-table thead tr.combined-head th { background: var(--navy); }
+  .data-table td { padding: 11px 16px; border-bottom: 1px solid var(--mid); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:nth-child(even) td { background: var(--cream); }
+  .data-table td:first-child { font-weight: 600; }
+  .data-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .data-table td.highlight { color: var(--navy); font-weight: 700; }
+  .room-pill { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-right: 4px; }
+  .room-pill.b { background: #ddeaf7; color: var(--brit-blue); }
+  .room-pill.i { background: #d9ede2; color: var(--imp-green); }
+
+  /* PERSONAS */
+  .persona-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; margin-bottom: 50px; }
+  .persona-card { background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); transition: transform 0.2s, box-shadow 0.2s; }
+  .persona-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  .persona-header { padding: 26px 26px 18px; }
+  .persona-header.brit { background: linear-gradient(135deg, var(--brit-blue), #2a5298); }
+  .persona-header.imp  { background: linear-gradient(135deg, var(--imp-green), #2d6b47); }
+  .persona-header.shared { background: linear-gradient(135deg, #4a3000, #8a6520); }
+  .persona-icon { width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px; }
+  .persona-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+  .persona-role { font-size: 12px; color: rgba(255,255,255,0.62); font-weight: 500; }
+  .persona-tags-header { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .ptag-h { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; background: rgba(255,255,255,0.18); color: rgba(255,255,255,0.9); }
+  .persona-body { padding: 22px 26px; }
+  .pd { margin-bottom: 14px; }
+  .pd-label { font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+  .pd p { font-size: 13.5px; color: var(--text); }
+  .pd-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .ptag { padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 500; background: var(--mid); color: var(--navy); }
+  .ptag.b { background: #ddeaf7; color: var(--brit-blue); }
+  .ptag.i { background: #d9ede2; color: var(--imp-green); }
+  .revenue-bar-wrap { background: var(--mid); border-radius: 4px; height: 6px; margin-top: 6px; overflow: hidden; }
+  .revenue-bar { height: 100%; border-radius: 4px; }
+  .revenue-bar.brit { background: var(--brit-accent); }
+  .revenue-bar.imp  { background: var(--imp-accent); }
+  .revenue-bar.shared { background: var(--gold); }
+
+  /* CONTENT */
+  .page-plan { background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 24px; }
+  .page-plan-header { padding: 20px 26px; display: flex; align-items: center; gap: 14px; cursor: pointer; user-select: none; }
+  .page-plan-header.brit { border-left: 5px solid var(--brit-accent); }
+  .page-plan-header.imp  { border-left: 5px solid var(--imp-accent); }
+  .page-plan-header.shared { border-left: 5px solid var(--gold); }
+  .page-plan-header h3 { margin: 0; font-size: 17px; flex: 1; }
+  .page-url { font-size: 11px; color: var(--muted); font-family: monospace; background: var(--mid); padding: 3px 8px; border-radius: 4px; white-space: nowrap; }
+  .chevron { font-size: 16px; color: var(--muted); transition: transform 0.2s; }
+  .page-plan.open .chevron { transform: rotate(180deg); }
+  .page-plan-body { display: none; padding: 0 26px 26px; border-top: 1px solid var(--mid); }
+  .page-plan.open .page-plan-body { display: block; }
+  .content-block { margin-top: 20px; }
+  .copy-box { background: var(--cream); border-left: 3px solid var(--gold); padding: 15px 17px; border-radius: 0 8px 8px 0; font-size: 13.5px; line-height: 1.8; color: var(--text); white-space: pre-line; margin-bottom: 10px; }
+  .bullets { padding-left: 18px; }
+  .bullets li { margin-bottom: 5px; font-size: 13.5px; }
+  .persona-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 20px; font-size: 11.5px; font-weight: 600; margin-right: 5px; margin-bottom: 5px; }
+  .persona-pill.b { background: #ddeaf7; color: var(--brit-blue); }
+  .persona-pill.i { background: #d9ede2; color: var(--imp-green); }
+  .persona-pill.s { background: #fef3cd; color: #7c5a00; }
+
+  /* ACTIONS */
+  .action-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 10px; }
+  .action-card { background: var(--white); border-radius: 12px; padding: 22px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); }
+  .action-priority { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 10px; }
+  .priority-high { background: #fde8e8; color: #b91c1c; }
+  .priority-med  { background: #fef3cd; color: #92400e; }
+  .priority-low  { background: #d1fae5; color: #065f46; }
+  .action-card h3 { font-size: 15px; margin-bottom: 7px; }
+  .action-card p  { font-size: 13px; color: var(--muted); }
+
+  /* COMPARE */
+  .compare-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-bottom: 44px; }
+  .compare-table th { padding: 14px 18px; font-size: 12px; font-weight: 600; text-align: left; color: var(--white); }
+  .compare-table th:nth-child(1) { background: var(--navy); width: 26%; }
+  .compare-table th:nth-child(2) { background: var(--brit-blue); }
+  .compare-table th:nth-child(3) { background: var(--imp-green); }
+  .compare-table td { padding: 12px 18px; font-size: 13.5px; border-bottom: 1px solid var(--mid); vertical-align: top; }
+  .compare-table td:nth-child(1) { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table tr:nth-child(even) td { background: var(--cream); }
+
+  @media(max-width:640px) {
+    .cover { padding: 48px 22px 38px; }
+    .container { padding: 36px 18px; }
+    .cover-stats { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-label">National Conference Centre · Birmingham</div>
+  <h1>Persona &amp; Content Strategy<br>Britannia &amp; Imperial Suites</h1>
+  <p class="cover-sub">Data-driven personas and website content strategy built from 2025 booking data, industry revenue analysis and sector tier prioritisation.</p>
+  <span class="cover-version">Version 2 — Full booking data integrated</span>
+  <div class="cover-stats">
+    <div class="stat"><div class="stat-num">£1.97m</div><div class="stat-label">Combined suite revenue 2025</div></div>
+    <div class="stat"><div class="stat-num">110</div><div class="stat-label">Corporate bookings analysed</div></div>
+    <div class="stat"><div class="stat-num">£204k</div><div class="stat-label">Needs Review — top Brit. sector</div></div>
+    <div class="stat"><div class="stat-num">£431k</div><div class="stat-label">Private/Social — top Imp. sector</div></div>
+    <div class="stat"><div class="stat-num">7</div><div class="stat-label">Core personas identified</div></div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('data')">Industry Data</button>
+  <button class="tab-btn" onclick="showTab('personas')">Personas</button>
+  <button class="tab-btn" onclick="showTab('comparison')">Room Comparison</button>
+  <button class="tab-btn" onclick="showTab('content')">Content Strategy</button>
+  <button class="tab-btn" onclick="showTab('actions')">Action Plan</button>
+</nav>
+
+<!-- ══ INDUSTRY DATA ══ -->
+<div id="tab-data" class="section active">
+<div class="container">
+  <h2>Industry Revenue Analysis</h2>
+  <p class="section-intro">Drawn from 2025 booking data across both suites. Sectors are tiered by strategic priority — combining revenue volume, average booking value and growth opportunity. This data directly informs which personas to prioritise and which industries to target in website content and paid campaigns.</p>
+
+  <!-- TIER 1 -->
+  <div class="tier-label t1">
+    <span class="tier-badge t1">Tier 1</span>
+    <span class="tier-title">High Volume + High Value — Core revenue, protect and grow</span>
+  </div>
+  <table class="data-table">
+    <thead><tr class="brit-head">
+      <th>Industry Sector</th><th>Room(s)</th><th class="num">Bookings</th><th class="num">Delegates</th><th class="num">Revenue</th><th class="num">Avg / Booking</th><th>Strategic Note</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td class="highlight">Needs Review / Trade Fairs</td>
+        <td><span class="room-pill b">Brit</span></td>
+        <td class="num">17</td><td class="num">4,209</td><td class="num highlight">£204,846</td><td class="num">£12,050</td>
+        <td style="font-size:13px;">Highest volume Britannia sector. Recurring bookings, consistent base revenue. Trade fairs — footwear, coins, watches etc.</td>
+      </tr>
+      <tr>
+        <td class="highlight">Medical &amp; Healthcare</td>
+        <td><span class="room-pill b">Brit</span><span class="room-pill i">Imp</span></td>
+        <td class="num">~15+</td><td class="num">Large</td><td class="num highlight">£110k+</td><td class="num">~£21k</td>
+        <td style="font-size:13px;">Top sector across both suites. Multi-day conferences, exhibitions. Highest delegate counts. Must-target for both rooms.</td>
+      </tr>
+      <tr>
+        <td class="highlight">Private / Social</td>
+        <td><span class="room-pill i">Imp</span><span class="room-pill b">Brit</span></td>
+        <td class="num">~43</td><td class="num">~12,682</td><td class="num highlight">£431k+ combined</td><td class="num">~£10k</td>
+        <td style="font-size:13px;">Dominant Imperial sector (£421k, 24 bookings). Includes charity dinners, awards, galas, proms. Lower avg but very high volume.</td>
+      </tr>
+      <tr>
+        <td class="highlight">Events Agency</td>
+        <td><span class="room-pill b">Brit</span><span class="room-pill i">Imp</span></td>
+        <td class="num">~27</td><td class="num">~5,887</td><td class="num highlight">£299k+</td><td class="num">£11–12k</td>
+        <td style="font-size:13px;">Britannia 20 bookings (£239k). Combined Imperial/Brit agency bookings very significant. Agencies are a key channel — nurture relationships.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- TIER 2 -->
+  <div class="tier-label t2">
+    <span class="tier-badge t2">Tier 2</span>
+    <span class="tier-title">High Value Per Booking — Fewer events but premium spend</span>
+  </div>
+  <table class="data-table">
+    <thead><tr class="imp-head">
+      <th>Industry Sector</th><th>Room(s)</th><th class="num">Bookings</th><th class="num">Revenue</th><th class="num">Avg / Booking</th><th colspan="2">Strategic Note</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td class="highlight">Energy &amp; Utilities</td>
+        <td><span class="room-pill b">Brit</span><span class="room-pill i">Imp</span></td>
+        <td class="num">~11</td><td class="num highlight">~£92k</td><td class="num highlight">£34k</td>
+        <td colspan="2" style="font-size:13px;">Highest avg spend per booking. Green energy, hydrogen, gas sector growing fast. Multi-day conference format. Premium clients.</td>
+      </tr>
+      <tr>
+        <td class="highlight">Automotive</td>
+        <td><span class="room-pill b">Brit</span><span class="room-pill i">Imp</span></td>
+        <td class="num">~5</td><td class="num highlight">~£130k</td><td class="num highlight">£26k</td>
+        <td colspan="2" style="font-size:13px;">£109k Britannia alone. Automotive sector — conferences, awards dinners. Midlands heartland industry. High avg value, strong growth opportunity.</td>
+      </tr>
+      <tr>
+        <td class="highlight">Engineering &amp; Construction</td>
+        <td><span class="room-pill b">Brit</span><span class="room-pill i">Imp</span></td>
+        <td class="num">~8</td><td class="num highlight">~£107k</td><td class="num highlight">~£23k</td>
+        <td colspan="2" style="font-size:13px;">£43k Brit + £12k Imp standalone, plus strong combined bookings. Conference + awards dinner format. Timber/composites visible in data.</td>
+      </tr>
+      <tr>
+        <td class="highlight">Association / Membership</td>
+        <td><span class="room-pill b">Brit</span><span class="room-pill i">Imp</span></td>
+        <td class="num">~5</td><td class="num highlight">~£78k</td><td class="num">£14–17k</td>
+        <td colspan="2" style="font-size:13px;">Recurring annual conference format. Strong Imperial presence (£43k, 2 bookings at £17k avg). Professional bodies, trade associations.</td>
+      </tr>
+      <tr>
+        <td class="highlight">Media &amp; Publishing</td>
+        <td><span class="room-pill b">Brit</span><span class="room-pill i">Imp</span></td>
+        <td class="num">~7</td><td class="num highlight">~£69k</td><td class="num">£11–19k</td>
+        <td colspan="2" style="font-size:13px;">Britannia £44k (4 bookings), Imperial £14k. Conferences, awards ceremonies. Broad sector.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- TIER 3 -->
+  <div class="tier-label t3">
+    <span class="tier-badge t3">Tier 3</span>
+    <span class="tier-title">Growth Opportunities — Underperforming vs. potential</span>
+  </div>
+  <table class="data-table">
+    <thead><tr class="combined-head">
+      <th>Industry Sector</th><th>Room(s)</th><th class="num">Bookings</th><th class="num">Revenue</th><th class="num">Avg / Booking</th><th colspan="2">Strategic Note</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td>Financial Services</td>
+        <td><span class="room-pill b">Brit</span><span class="room-pill i">Imp</span></td>
+        <td class="num">~7</td><td class="num">~£54k</td><td class="num">£22k</td>
+        <td colspan="2" style="font-size:13px;">Conferences, awards, roadshows. Good avg value. Target: IFA networks, financial planning press, insurance sector media.</td>
+      </tr>
+      <tr>
+        <td>Education</td>
+        <td><span class="room-pill i">Imp</span></td>
+        <td class="num">3</td><td class="num">~£40k</td><td class="num">£18k</td>
+        <td colspan="2" style="font-size:13px;">Graduations, proms, conferences. £28k Imperial (1 booking = £11k standalone + more combined). Universities and academy chains.</td>
+      </tr>
+      <tr>
+        <td>Marketing &amp; Awards</td>
+        <td><span class="room-pill i">Imp</span><span class="room-pill b">Brit</span></td>
+        <td class="num">~4</td><td class="num">~£44k</td><td class="num">£22k</td>
+        <td colspan="2" style="font-size:13px;">Awards ceremonies, industry dinners. Matches Imperial's character well. Target: marketing trade press, awards organisers, event production companies.</td>
+      </tr>
+      <tr>
+        <td>Charity / Non-profit</td>
+        <td><span class="room-pill i">Imp</span></td>
+        <td class="num">7</td><td class="num">£58k</td><td class="num">£9.7k</td>
+        <td colspan="2" style="font-size:13px;">Lower avg but steady volume (6 Imperial bookings). Often direct. Great for Imperial — charity galas, fundraising dinners. Can grow avg spend with better packages.</td>
+      </tr>
+      <tr>
+        <td>IT &amp; Communications</td>
+        <td><span class="room-pill i">Imp</span></td>
+        <td class="num">2</td><td class="num">£15k</td><td class="num">£7.6k</td>
+        <td colspan="2" style="font-size:13px;">Currently underperforming. Tech sector conferences could be higher value — needs targeted outreach and case studies.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="background: var(--white); border-radius:12px; padding: 24px 28px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); margin-top: 10px;">
+    <h4 style="margin-bottom:12px;">Seasonality Note</h4>
+    <p style="font-size:14px; color: var(--muted);">Britannia peaks in <strong style="color:var(--navy)">June, October & November</strong>. Imperial peaks in <strong style="color:var(--navy)">September, October & November</strong>. Corporate/conference bookings dominate Sep–Nov across both rooms. Marketing campaigns should align with sector booking cycles: corporate outreach Q1–Q2 for autumn events; trade fair outreach rolling year-round given recurring nature; awards/charity dinner outreach Jan–Mar for autumn gala season.</p>
+  </div>
+
+</div>
+</div>
+
+<!-- ══ PERSONAS ══ -->
+<div id="tab-personas" class="section">
+<div class="container">
+  <h2>Booking Personas</h2>
+  <p class="section-intro">Seven personas derived from the combined booking data, industry sector analysis and tier prioritisation. Conferences remain the primary commercial focus. Each persona is mapped to revenue tier and specific industries from the data.</p>
+
+  <h3 style="color:var(--brit-blue); margin-bottom:18px;">🔵 Britannia Suite — Primary Personas</h3>
+  <div class="persona-grid">
+
+    <div class="persona-card">
+      <div class="persona-header brit">
+        <div class="persona-icon">🏥</div>
+        <div class="persona-name">The Healthcare Conference Organiser</div>
+        <div class="persona-role">Events Manager · Association Coordinator · NHS Procurement</div>
+        <div class="persona-tags-header"><span class="ptag-h">Tier 1 — Core Revenue</span><span class="ptag-h">Conferences & Exhibitions</span></div>
+      </div>
+      <div class="persona-body">
+        <div class="pd"><div class="pd-label">Revenue Signal</div>
+          <p>Medical & Healthcare appears across Britannia and Imperial in combined bookings. High delegate counts (420–6,433 delegates in combined data). Average £21k+ per booking. Multi-day events dominate.</p>
+          <div class="revenue-bar-wrap"><div class="revenue-bar brit" style="width:88%"></div></div>
+        </div>
+        <div class="pd"><div class="pd-label">Who They Are</div>
+          <p>Works for a healthcare association, NHS trust, medical publisher or pharmaceutical company. Plans large annual conferences and trade exhibitions for clinical or professional audiences. Books 6–18 months ahead.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Event Profile</div>
+          <div class="pd-tags">
+            <span class="ptag b">300–750 delegates</span><span class="ptag b">2–3 day events</span><span class="ptag b">£20k–£40k</span><span class="ptag b">June / Oct / Nov</span>
+          </div>
+        </div>
+        <div class="pd"><div class="pd-label">Key Need</div>
+          <p>Large exhibition floor, breakout rooms, strong AV, catering packages, easy M42/airport access for national delegates. CPD structure requires seamless logistics management.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Headline Message</div>
+          <p><em>"The Midlands' largest flexible conference and exhibition space — right next to the NEC, at a fraction of the cost."</em></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="persona-card">
+      <div class="persona-header brit">
+        <div class="persona-icon">⚡</div>
+        <div class="persona-name">The Corporate Conference Director</div>
+        <div class="persona-role">Head of Events · Marketing Director · EA · PCO Agent</div>
+        <div class="persona-tags-header"><span class="ptag-h">Tier 2 — High Value</span><span class="ptag-h">Energy · Engineering · Automotive</span></div>
+      </div>
+      <div class="persona-body">
+        <div class="pd"><div class="pd-label">Revenue Signal</div>
+          <p>Energy & Utilities (£34k avg), Automotive (£26k avg), Engineering (£23k avg) are the highest avg-value bookings in the data. These are premium corporate clients planning flagship annual events.</p>
+          <div class="revenue-bar-wrap"><div class="revenue-bar brit" style="width:76%"></div></div>
+        </div>
+        <div class="pd"><div class="pd-label">Who They Are</div>
+          <p>Plans flagship national conferences — product launches, sales conferences, all-hands events. Often works via a PCO or venue finding agent. Budget-conscious but demands quality. Targets Midlands for central UK accessibility.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Event Profile</div>
+          <div class="pd-tags">
+            <span class="ptag b">400–1,400 theatre</span><span class="ptag b">1–2 days</span><span class="ptag b">£23k–£34k</span><span class="ptag b">Agent + direct mix</span>
+          </div>
+        </div>
+        <div class="pd"><div class="pd-label">Key Need</div>
+          <p>Impressive main stage, full AV production capability, flexible breakout options, DDR/residential packages. Clear pricing, fast quote response. NEC-proximate location is a strong draw.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Headline Message</div>
+          <p><em>"Theatre for 1,400. Stage. AV. Catering. Parking. Five minutes from Birmingham Airport. This is where Midlands conferences happen."</em></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="persona-card">
+      <div class="persona-header brit">
+        <div class="persona-icon">🎪</div>
+        <div class="persona-name">The Trade Fair Enthusiast Organiser</div>
+        <div class="persona-role">Hobbyist Community Organiser · Club Secretary</div>
+        <div class="persona-tags-header"><span class="ptag-h">Tier 1 — Volume Base</span><span class="ptag-h">Trade Fairs & Expos</span></div>
+      </div>
+      <div class="persona-body">
+        <div class="pd"><div class="pd-label">Revenue Signal</div>
+          <p>"Needs Review" = 17 bookings, £204,846 revenue — the single highest-volume sector in the Britannia. These are recurring bookings (footwear, coins, watches, wool, trading cards) that generate consistent base revenue year-round.</p>
+          <div class="revenue-bar-wrap"><div class="revenue-bar brit" style="width:62%"></div></div>
+        </div>
+        <div class="pd"><div class="pd-label">Who They Are</div>
+          <p>Passionate collector who organises recurring community fairs. Lives within 50 miles of NCC. Books 2–5 dates per year. Not a professional event manager — motivated by love of their subject.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Event Profile</div>
+          <div class="pd-tags">
+            <span class="ptag b">200–500 visitors</span><span class="ptag b">1 day</span><span class="ptag b">£12k avg</span><span class="ptag b">Rolling year-round</span>
+          </div>
+        </div>
+        <div class="pd"><div class="pd-label">Key Need</div>
+          <p>Large open floor for stalls, free parking for visitors, easy loading access, affordable hire, onsite catering. Values simplicity and reliability above all.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Where to Find Them</div>
+          <p>Facebook hobbyist groups — NOT LinkedIn. Target within 50-mile radius. Consider niche collectable publications for new acquisition.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Headline Message</div>
+          <p><em>"Central location, 1,000 free spaces, easy loading — and your visitors get half-price Museum entry. NCC is where Midlands fairs keep coming back to."</em></p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <h3 style="color:var(--imp-green); margin-bottom:18px;">🟢 Imperial Suite — Primary Personas</h3>
+  <div class="persona-grid">
+
+    <div class="persona-card">
+      <div class="persona-header imp">
+        <div class="persona-icon">🏆</div>
+        <div class="persona-name">The Awards &amp; Gala Dinner Organiser</div>
+        <div class="persona-role">Events Manager · Charity Director · Industry Body Coordinator</div>
+        <div class="persona-tags-header"><span class="ptag-h">Tier 1 — Highest Imperial Revenue</span><span class="ptag-h">Awards · Galas · Dinners</span></div>
+      </div>
+      <div class="persona-body">
+        <div class="pd"><div class="pd-label">Revenue Signal</div>
+          <p>Private/Social = £421,716 in the Imperial alone (24 bookings, avg £17.5k). This is the single largest Imperial revenue sector. Includes charity dinners, awards ceremonies, galas and corporate entertainment.</p>
+          <div class="revenue-bar-wrap"><div class="revenue-bar imp" style="width:95%"></div></div>
+        </div>
+        <div class="pd"><div class="pd-label">Who They Are</div>
+          <p>Plans prestigious annual dinners for charities, industry bodies or award ceremonies. Healthcare, automotive, property and charity sectors dominate. Often books direct. Cares deeply about how the room looks and feels — the Imperial's aesthetics are the selling point.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Event Profile</div>
+          <div class="pd-tags">
+            <span class="ptag i">300–760 banquet</span><span class="ptag i">Evening event</span><span class="ptag i">Sept–Nov</span><span class="ptag i">Direct booking</span>
+          </div>
+        </div>
+        <div class="pd"><div class="pd-label">Key Need</div>
+          <p>Stunning room for the grand reveal. Art Deco styling, staircase, chandeliers are core draws. Strong AV and stage. Adjacent drinks reception space (Trafalgar/Waterloo). Excellent menus and catering options.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Headline Message</div>
+          <p><em>"An Art Deco ballroom with a grand staircase and crystal chandeliers. Make your awards night the one they still talk about next year."</em></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="persona-card">
+      <div class="persona-header imp">
+        <div class="persona-icon">💼</div>
+        <div class="persona-name">The Sector Conference Organiser</div>
+        <div class="persona-role">Association Director · Comms Manager · Professional Body Events Lead</div>
+        <div class="persona-tags-header"><span class="ptag-h">Tier 1–2 — Conferences</span><span class="ptag-h">Healthcare · Automotive · Property</span></div>
+      </div>
+      <div class="persona-body">
+        <div class="pd"><div class="pd-label">Revenue Signal</div>
+          <p>Association/Membership (£43k, avg £17k), Automotive (£19.8k per booking), Medical & Healthcare (£42k, avg £10.7k) all visible in Imperial data. Conferences and AGMs are steady, often recurring bookings.</p>
+          <div class="revenue-bar-wrap"><div class="revenue-bar imp" style="width:65%"></div></div>
+        </div>
+        <div class="pd"><div class="pd-label">Who They Are</div>
+          <p>Plans mid-to-large conferences for trade associations or professional bodies. Wants a conference that impresses members and stakeholders. Budget around £14k average — often direct, some via agents.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Event Profile</div>
+          <div class="pd-tags">
+            <span class="ptag i">200–700 theatre</span><span class="ptag i">1 day</span><span class="ptag i">£14k avg</span><span class="ptag i">Direct-leaning</span>
+          </div>
+        </div>
+        <div class="pd"><div class="pd-label">Key Need</div>
+          <p>Capable conference room with strong AV, stage, breakout options. Good DDR packages. Values the venue's prestige — the Imperial's character adds credibility to their event.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Headline Message</div>
+          <p><em>"A landmark Midlands venue your delegates will be impressed by from the moment they arrive — with the AV, the team and the catering to match."</em></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="persona-card">
+      <div class="persona-header imp">
+        <div class="persona-icon">🎓</div>
+        <div class="persona-name">The Graduation &amp; Celebration Organiser</div>
+        <div class="persona-role">University Events Coordinator · School Administrator</div>
+        <div class="persona-tags-header"><span class="ptag-h">Tier 3 — Growth</span><span class="ptag-h">Education · Proms · Graduations</span></div>
+      </div>
+      <div class="persona-body">
+        <div class="pd"><div class="pd-label">Revenue Signal</div>
+          <p>Education sector visible in Imperial data (£28.7k, 2 bookings, avg £14.4k). Graduations and proms appear in booking notes. Strong recurring potential — loyal once experience is positive.</p>
+          <div class="revenue-bar-wrap"><div class="revenue-bar imp" style="width:38%"></div></div>
+        </div>
+        <div class="pd"><div class="pd-label">Who They Are</div>
+          <p>Coordinates graduation balls or school proms for universities and secondary schools. Needs a large, impressive space. Usually books annually — relationship and reliability matter.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Event Profile</div>
+          <div class="pd-tags">
+            <span class="ptag i">300–600 guests</span><span class="ptag i">Evening event</span><span class="ptag i">Annual recurring</span>
+          </div>
+        </div>
+        <div class="pd"><div class="pd-label">Key Need</div>
+          <p>Dance floor, great lighting and sound, dining, photogenic setting. The staircase arrival moment and chandeliers are key visual draws for photography and atmosphere.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Headline Message</div>
+          <p><em>"The grand staircase. The chandeliers. The night they'll talk about for years. The Imperial Suite is the Midlands' most spectacular celebration venue."</em></p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- SHARED PERSONA -->
+  <h3 style="margin-bottom:18px;">🟡 Shared / Cross-Room Persona</h3>
+  <div class="persona-grid" style="grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));">
+    <div class="persona-card">
+      <div class="persona-header shared">
+        <div class="persona-icon">🏢</div>
+        <div class="persona-name">The Venue Finding Agent</div>
+        <div class="persona-role">PCO · Venue Finder · Event Agency</div>
+        <div class="persona-tags-header"><span class="ptag-h">Tier 1 — Both Rooms</span><span class="ptag-h">Events Agency Channel</span></div>
+      </div>
+      <div class="persona-body">
+        <div class="pd"><div class="pd-label">Revenue Signal</div>
+          <p>Events Agency = 20 Britannia bookings (£239k) + Imperial bookings + combined room data showing £30–£661 per combined event. Agent/direct split is roughly 50/50 on Britannia, skewing direct on Imperial. Agencies are a significant and underinvested channel.</p>
+          <div class="revenue-bar-wrap"><div class="revenue-bar shared" style="width:72%"></div></div>
+        </div>
+        <div class="pd"><div class="pd-label">Who They Are</div>
+          <p>Professional venue finders and PCOs who place events on behalf of corporate clients. Includes large agency networks and independent consultants. Relationship-driven — they return to venues that make their lives easy and their clients happy.</p>
+        </div>
+        <div class="pd"><div class="pd-label">What They Need</div>
+          <p>Fast response to enquiries, clear and accurate capacity data, transparent DDR/package pricing, floor plans and tech specs readily downloadable. Testimonials from past agent-placed events. Commission structure clarity.</p>
+        </div>
+        <div class="pd"><div class="pd-label">Website implication</div>
+          <p>Add a dedicated "For Event Agencies" section or landing page. Make floor plans, capacity sheets and spec PDFs prominent and easy to download. Add an agency enquiry pathway.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══ COMPARISON ══ -->
+<div id="tab-comparison" class="section">
+<div class="container">
+  <h2>Room Comparison</h2>
+  <p class="section-intro">How the two suites differ in revenue profile, persona fit, and content needs — based on the full 2025 booking data.</p>
+  <table class="compare-table">
+    <thead><tr>
+      <th>Factor</th><th>🔵 Britannia Suite</th><th>🟢 Imperial Suite</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>2025 Revenue</td><td>£1.2m (56 bookings)</td><td>£765k (54 bookings)</td></tr>
+      <tr><td>Avg. Booking Value</td><td>£21k</td><td>£14k</td></tr>
+      <tr><td>Max Theatre Capacity</td><td>1,400</td><td>1,300</td></tr>
+      <tr><td>Top Revenue Sector</td><td>Needs Review/Trade Fairs (£204k, 17 bookings)</td><td>Private/Social (£421k, 24 bookings)</td></tr>
+      <tr><td>2nd Revenue Sector</td><td>Events Agency (£239k, 20 bookings)</td><td>Automotive (£19.8k avg/booking)</td></tr>
+      <tr><td>Highest Avg Value</td><td>Energy & Utilities (~£34k avg)</td><td>Automotive (£19.8k), Association (£17k)</td></tr>
+      <tr><td>Event Duration</td><td>Multi-day (2–3 days common)</td><td>Mostly 1 day / evening</td></tr>
+      <tr><td>Primary Event Types</td><td>Exhibitions, Conferences, Trade Fairs</td><td>Dinners, Awards, Conferences</td></tr>
+      <tr><td>Peak Months</td><td>June, October, November</td><td>September, October, November</td></tr>
+      <tr><td>Booking Route</td><td>Agent and direct roughly even</td><td>Skews direct</td></tr>
+      <tr><td>Top Industries</td><td>Healthcare, Energy, Events Agency, Trade Fairs, Automotive</td><td>Private/Social, Charity, Automotive, Healthcare, Association</td></tr>
+      <tr><td>Room Character</td><td>Large open exhibition / flexible conference hall</td><td>Art Deco grandeur, chandeliers, staircase — prestige events</td></tr>
+      <tr><td>Key USPs to push</td><td>Scale + NEC proximity at lower cost. Catering on site (underplayed). Half-price NMM tickets.</td><td>Stunning aesthetics, AV capability, adjacent Trafalgar/Waterloo for receptions, dinner packages</td></tr>
+      <tr><td>Biggest Content Gap</td><td>No trade fair content. Britannia missing from Trade Shows page. No exhibition floor plan. No catering mention.</td><td>No awards/dinner packages shown. No menus. No reception flow described. Poor photography. Missing from Conferences page.</td></tr>
+    </tbody>
+  </table>
+</div>
+</div>
+
+<!-- ══ CONTENT STRATEGY ══ -->
+<div id="tab-content" class="section">
+<div class="container">
+  <h2>Content Strategy — New Website</h2>
+  <p class="section-intro">Ready-to-use copy and content recommendations for each key page on the new site, mapped directly to personas and industry data. Click each page to expand.</p>
+
+  <div class="page-plan" onclick="togglePlan(this)">
+    <div class="page-plan-header brit">
+      <h3>Britannia Suite — Room Page</h3>
+      <span class="page-url">/room/the-britannia-suite/</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="page-plan-body">
+      <div style="margin-top:14px; margin-bottom:14px;">Speaks to: <span class="persona-pill b">🏥 Healthcare Organiser</span><span class="persona-pill b">⚡ Corporate Conference Director</span><span class="persona-pill b">🎪 Trade Fair Organiser</span><span class="persona-pill s">🏢 Venue Finding Agent</span></div>
+      <div class="content-block"><h4>Hero Introduction</h4>
+        <div class="copy-box">The Britannia Suite is the Midlands' largest and most versatile event space — a 2,320 m² column-free hall that transforms from a 1,400-seat conference theatre to a 1,800-person standing reception or a 200-stall exhibition floor.
+
+Whether you're hosting a multi-day healthcare conference, a national trade fair or a large-scale corporate event, the Britannia delivers the space, the facilities and the professional team to make it happen. And at a fraction of the cost of the NEC next door.
+
+With 1,000 free parking spaces, five-minute access from Birmingham Airport and motorway access via the M42, it's the natural choice for events drawing delegates from across the UK.</div>
+      </div>
+      <div class="content-block"><h4>Key Features (replace placeholder bullets)</h4>
+        <ul class="bullets">
+          <li>2,320 m² (24,972 sqft) column-free space — largest single hall in the Midlands outside the NEC</li>
+          <li>Theatre 1,400 | Exhibition 200+ stands | Banquet 1,000 | Reception 1,800</li>
+          <li>Full in-house AV production team and built-in audio-visual infrastructure</li>
+          <li>1,000 free car parking spaces with EV charging</li>
+          <li>5 minutes from Birmingham International Airport and train station (M42, J6)</li>
+          <li>On-site café, restaurant and full conference catering; cash catering for large exhibitions</li>
+          <li>Delegates enjoy half-price entry to the National Motorcycle Museum</li>
+          <li>Flexible DDR and residential packages available</li>
+          <li>Same central Midlands location as the NEC — at significantly better value</li>
+        </ul>
+      </div>
+      <div class="content-block"><h4>"Perfect For" section (add — persona targeting)</h4>
+        <div class="copy-box">The Britannia Suite is trusted by organisations across healthcare, energy, automotive and engineering for their most important annual events. It's also the home of the Midlands' most popular recurring trade fairs and collectors' expos.
+
+Popular for: healthcare & medical conferences · national corporate conferences · trade fairs & specialist expos · pharmaceutical exhibitions · association annual conferences · product launches</div>
+      </div>
+      <div class="content-block"><h4>"Why not the NEC?" competitor angle</h4>
+        <div class="copy-box">We're on the same road. Same M42 access. Same Birmingham Airport five minutes away. The difference? A significantly lower cost, a dedicated event team who know your event inside out, and 1,000 free parking spaces your delegates will appreciate.</div>
+      </div>
+      <div class="content-block"><h4>CTA & asset recommendations</h4>
+        <ul class="bullets">
+          <li>Primary CTA: "Request a Quote" — link to enquiry form</li>
+          <li>Secondary CTA: "Download Exhibition Floor Plan" — PDF</li>
+          <li>Add testimonial from healthcare or energy sector client</li>
+          <li>Add catering mention with link to Catering page</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-plan" onclick="togglePlan(this)">
+    <div class="page-plan-header imp">
+      <h3>Imperial Suite — Room Page</h3>
+      <span class="page-url">/room/the-imperial-suite/</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="page-plan-body">
+      <div style="margin-top:14px; margin-bottom:14px;">Speaks to: <span class="persona-pill i">🏆 Awards Dinner Organiser</span><span class="persona-pill i">💼 Sector Conference Organiser</span><span class="persona-pill i">🎓 Graduation/Prom</span></div>
+      <div class="content-block"><h4>Hero Introduction (enhance existing)</h4>
+        <div class="copy-box">Some venues host events. The Imperial Suite makes them iconic.
+
+With Art Deco architecture, crystal chandeliers, a sweeping grand staircase and state-of-the-art production technology, the Imperial Suite is where Midlands organisations come to celebrate, impress and inspire. It's the venue your guests will still be talking about next year.
+
+Seating 760 for dinner and up to 1,300 in theatre style, with the adjoining Trafalgar and Waterloo rooms providing additional space for drinks receptions, silent auctions and registration — the Imperial Suite gives you a complete, self-contained event venue.
+
+From awards ceremonies and charity galas to sector conferences and graduation balls, this is a room that rises to every occasion.</div>
+      </div>
+      <div class="content-block"><h4>Key Features (enhance existing)</h4>
+        <ul class="bullets">
+          <li>Art Deco ballroom with crystal chandeliers and grand entrance staircase</li>
+          <li>345 m² core space, expandable to 1,360 m² with Trafalgar and Waterloo rooms</li>
+          <li>Built-in AV with LED lighting — full production support from in-house team</li>
+          <li>Banquet 760 | Theatre 1,300 | Cabaret 608 | Reception 1,600</li>
+          <li>Dedicated jumbo lift and multiple 3-phase power for production requirements</li>
+          <li>1,000 free car parking spaces — no parking hassle for your guests</li>
+          <li>On-site catering: gala dinner menus, drinks receptions, canape packages</li>
+          <li>5 minutes from Birmingham Airport and International station</li>
+        </ul>
+      </div>
+      <div class="content-block"><h4>Awards & Dinner Packages section (new — critical add)</h4>
+        <div class="copy-box">Planning an awards dinner or charity gala? We offer tailored evening packages including three and four-course dinner menus, drinks receptions, canape packages and full AV and production support. Contact our events team to receive our awards evening guide and sample menus.</div>
+      </div>
+      <div class="content-block"><h4>Assets still needed for this page</h4>
+        <ul class="bullets">
+          <li>Sample dinner menus (3 course, 4 course) — downloadable PDF or page section</li>
+          <li>Photo set: dressed dinner tables, staircase arrival shot, AV stage with lighting, Trafalgar/Waterloo reception setup</li>
+          <li>Combined floor plan showing Imperial + Trafalgar + Waterloo flow</li>
+          <li>Testimonials from awards/charity dinner organisers (healthcare, automotive, charity sectors)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-plan" onclick="togglePlan(this)">
+    <div class="page-plan-header shared">
+      <h3>Conferences — Event Category Page</h3>
+      <span class="page-url">/corporate-event/conferences/</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="page-plan-body">
+      <div style="margin-top:14px; margin-bottom:14px;">Speaks to: <span class="persona-pill b">🏥 Healthcare Organiser</span><span class="persona-pill b">⚡ Corporate Conference Director</span><span class="persona-pill i">💼 Sector Conference Organiser</span><span class="persona-pill s">🏢 Venue Agent</span></div>
+      <div class="content-block"><h4>Page Introduction (replace Lorem Ipsum — currently blank)</h4>
+        <div class="copy-box">Host your next conference where it deserves to be — in one of the Midlands' largest, best-equipped and most accessible venues.
+
+The National Conference Centre offers over 49,000 sq ft of flexible conference space, with two flagship suites capable of hosting 1,300–1,400 delegates in theatre style. Whether your conference spans a single day or three, we have the space, the technology and the team to deliver it.
+
+Trusted by organisations across healthcare, energy, automotive and professional services, NCC is the Midlands conference venue that takes the pressure off your shoulders.
+
+Our central location — five minutes from Birmingham Airport, on the M42 at J6 — makes us the natural choice for national conferences drawing delegates from across the UK.</div>
+      </div>
+      <div class="content-block"><h4>Why Choose NCC for Conferences</h4>
+        <ul class="bullets">
+          <li>Theatre for 1,400 (Britannia) and 1,300 (Imperial) — two flagship options</li>
+          <li>Full in-house AV production team — no need to hire external suppliers</li>
+          <li>Flexible DDR packages — everything included, no hidden costs</li>
+          <li>1,000 free car parking spaces (most Birmingham venues charge up to £20/car)</li>
+          <li>On-site catering: lunches, coffee breaks, dinner packages all available</li>
+          <li>Breakout rooms and additional spaces for workshops, registration and exhibitors</li>
+          <li>Dedicated event coordinator assigned to every booking</li>
+          <li>2,000 hotel beds within 5 minutes — full residential packages available</li>
+        </ul>
+      </div>
+      <div class="content-block"><h4>Sector trust block (new addition — data-driven)</h4>
+        <div class="copy-box">We're trusted by organisations across healthcare, pharmaceutical, energy & utilities, automotive, engineering and professional services to deliver their most important annual conferences. Our experienced team understands the specific demands of large professional events — from CPD registration to exhibition floor management — and works with you from first enquiry to final debrief.</div>
+      </div>
+      <div class="content-block"><h4>⚠️ Fix needed: Rooms shown on this page</h4>
+        <p style="font-size:13.5px; color: #b91c1c; font-weight:600;">Currently only shows Imperial Suite. Britannia Suite must be added — it should lead, given higher capacity and greater conference revenue. This is a significant content error.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-plan" onclick="togglePlan(this)">
+    <div class="page-plan-header brit">
+      <h3>Trade Shows & Exhibitions — Event Category Page</h3>
+      <span class="page-url">/corporate-event/tradeshows-exhibitions/</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="page-plan-body">
+      <div style="margin-top:14px; margin-bottom:14px;">Speaks to: <span class="persona-pill b">🎪 Trade Fair Organiser</span><span class="persona-pill b">🏥 Healthcare Organiser</span></div>
+      <div class="content-block"><h4>Page Introduction (replace Lorem Ipsum)</h4>
+        <div class="copy-box">Looking for a trade fair or exhibition venue in the Midlands? You've found it.
+
+The Britannia Suite's 2,320 m² column-free floor is one of the largest self-contained exhibition spaces in the region — right next to the NEC, at a fraction of the price.
+
+We host regular trade fairs, collectors' expos, specialist exhibitions and industry showcases throughout the year. With drive-in access, 1,000 free car parking spaces and on-site catering, we make it straightforward for your exhibitors to set up and your visitors to attend — year after year.</div>
+      </div>
+      <div class="content-block"><h4>Why Choose NCC for Trade Fairs</h4>
+        <ul class="bullets">
+          <li>2,320 m² column-free exhibition floor — one of the largest in the Midlands</li>
+          <li>Drive-in / loading access for stand build and breakdown</li>
+          <li>1,000 free car parking spaces — a major visitor attendance driver</li>
+          <li>On-site café and restaurant; cash catering options for larger events</li>
+          <li>Visitors enjoy half-price entry to the National Motorcycle Museum</li>
+          <li>Central Midlands location — within easy reach for exhibitors and visitors from across the UK</li>
+          <li>Same access location as the NEC — significantly better value for organiser budgets</li>
+          <li>Recurring bookings welcome — many organisers book 4–6 dates per year with us</li>
+        </ul>
+      </div>
+      <div class="content-block"><h4>"Expanding your fair to the Midlands?" section (new)</h4>
+        <div class="copy-box">Already running a successful trade fair in London, Manchester or the North? The Midlands is an underserved market with millions of potential visitors within easy reach. We'd love to talk to you about bringing your event to Birmingham — get in touch with our team.</div>
+      </div>
+      <div class="content-block"><h4>⚠️ Fix needed: Rooms shown on this page</h4>
+        <p style="font-size:13.5px; color: #b91c1c; font-weight:600;">Currently only shows Imperial Suite. This is wrong. Britannia Suite must be the primary room on this page. Imperial can be listed as secondary for smaller exhibitions.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-plan" onclick="togglePlan(this)">
+    <div class="page-plan-header imp">
+      <h3>Awards & Dinners — Event Category Page</h3>
+      <span class="page-url">/corporate-event/awards-dinners/</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="page-plan-body">
+      <div style="margin-top:14px; margin-bottom:14px;">Speaks to: <span class="persona-pill i">🏆 Awards Dinner Organiser</span><span class="persona-pill i">💼 Sector Conference Organiser</span></div>
+      <div class="content-block"><h4>Page Introduction</h4>
+        <div class="copy-box">Your awards night deserves a venue that makes people gasp when they walk through the door.
+
+The Imperial Suite at the National Conference Centre is the Midlands' most spectacular setting for awards ceremonies, charity galas and corporate dinners. Art Deco architecture, a grand staircase, crystal chandeliers and world-class AV — this is the venue your guests remember long after the evening ends.
+
+We seat up to 760 for dinner, with the adjoining Trafalgar and Waterloo rooms providing a separate space for a drinks reception, silent auction or arrival moment before guests enter the main room.
+
+Trusted by charities, healthcare organisations, automotive companies and industry bodies across the Midlands for their most prestigious annual evenings.</div>
+      </div>
+      <div class="content-block"><h4>Why NCC for Awards & Dinners</h4>
+        <ul class="bullets">
+          <li>Art Deco ballroom with crystal chandeliers and sweeping grand staircase</li>
+          <li>Seated dinner up to 760; reception for 1,600</li>
+          <li>State-of-the-art built-in AV and LED lighting for presentations, video and entertainment</li>
+          <li>Adjacent rooms for drinks receptions, silent auctions and networking</li>
+          <li>Award dinner menus, canape and drinks packages from our in-house catering team</li>
+          <li>1,000 free parking spaces — no guest parking hassle</li>
+          <li>5 minutes from Birmingham Airport — accessible for national guests</li>
+          <li>Dedicated event coordinator to manage every detail of your evening</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ══ ACTIONS ══ -->
+<div id="tab-actions" class="section">
+<div class="container">
+  <h2>Action Plan</h2>
+  <p class="section-intro">Priority actions across content, digital marketing and the new website. Directly derived from the industry data, persona analysis and current site gaps.</p>
+
+  <div class="action-grid">
+    <div class="action-card">
+      <span class="action-priority priority-high">🔴 HIGH — Before launch</span>
+      <h3>Fix room associations on Conferences & Trade Shows pages</h3>
+      <p>Conferences page shows only Imperial. Trade Shows shows only Imperial. Both need Britannia added, and Britannia should lead on Trade Shows. This is actively losing bookings.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-high">🔴 HIGH — Before launch</span>
+      <h3>Replace all Lorem Ipsum with persona-led copy</h3>
+      <p>Britannia room page, Conferences, Trade Shows and Awards pages all have placeholder text. Use the copy drafted in the Content Strategy tab as your brief for each page.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-high">🔴 HIGH — Before launch</span>
+      <h3>Add awards dinner packages to Imperial page</h3>
+      <p>Private/Social is the Imperial's biggest revenue sector (£421k, 24 bookings). These direct bookers need to see menus, packages and pricing signals. Add a dinner packages section and downloadable guide.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-high">🔴 HIGH — Before launch</span>
+      <h3>Add industry-specific testimonials to both rooms</h3>
+      <p>Healthcare and energy sector for Britannia. Charity/awards sector for Imperial. Direct quotes from real organisers build trust with the exact personas most likely to book.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-high">🔴 HIGH — Before launch</span>
+      <h3>Surface the three hidden Britannia USPs</h3>
+      <p>On-site café/catering, half-price NMM tickets for attendees, and "same location as NEC but cheaper" are nowhere on the current site. Add to Britannia room page and Trade Shows page.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-med">🟡 MEDIUM — Shortly after launch</span>
+      <h3>PPC: two separate campaigns by room character</h3>
+      <p><strong>Britannia:</strong> "large conference venue Birmingham", "exhibition space near NEC", "trade fair venue Midlands." <strong>Imperial:</strong> "awards dinner venue Birmingham", "charity gala venue Midlands", "conference dinner venue Birmingham."</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-med">🟡 MEDIUM — Shortly after launch</span>
+      <h3>Imperial photography investment</h3>
+      <p>Current images don't show the room dressed for an awards dinner. Invest in a shoot: dressed dinner tables, staircase arrival, AV stage with lighting, Trafalgar/Waterloo reception setup. This directly supports the highest-revenue Imperial persona.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-med">🟡 MEDIUM — Shortly after launch</span>
+      <h3>Target Tier 2 sectors: Energy & Engineering outreach</h3>
+      <p>Energy & Utilities has the highest avg booking value (£34k). Engineering averages £23k. Both are underrepresented in current marketing. Target via energy trade publications, Net Zero directories, construction sector press and LinkedIn.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-med">🟡 MEDIUM — Ongoing</span>
+      <h3>Trade fair acquisition via Facebook hobbyist groups</h3>
+      <p>Trade Fair persona is in Facebook groups (coins, watches, footwear, trading cards, wool) — not LinkedIn. A small paid Facebook campaign targeting group admins/organisers within 50 miles is low cost and highly targeted. Also consider niche collectable publications.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-med">🟡 MEDIUM — Ongoing</span>
+      <h3>Create an "Event Agencies" landing page or section</h3>
+      <p>Events Agency accounts for £239k on Britannia alone. Agents need fast access to: floor plans, capacity data, DDR pricing, tech specs. Build a dedicated agent resource page with downloadable assets and a direct agent enquiry path.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-low">🟢 LOWER — Plan ahead</span>
+      <h3>Proactively contact trade fair organisers from other UK regions</h3>
+      <p>Identify successful fairs running in London/Manchester/North that have no Midlands equivalent. Approach organisers directly about NCC. The Britannia's scale makes it ideal for regional expansion of national fair brands.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-low">🟢 LOWER — Plan ahead</span>
+      <h3>NEC overflow scouting strategy</h3>
+      <p>Visit NEC on key event dates to identify events that could use overflow space or that would be better served by a smaller, more personal venue. NCC is on the same road — the value and service proposition is compelling.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-low">🟢 LOWER — Plan ahead</span>
+      <h3>LinkedIn for Corporate Conference Director persona</h3>
+      <p>Energy, automotive and engineering conference organisers are active on LinkedIn. Organic content (case studies, floor plans, event day photos) supported by targeted paid promotion to event managers and EAs in these sectors within the Midlands region.</p>
+    </div>
+    <div class="action-card">
+      <span class="action-priority priority-low">🟢 LOWER — Plan ahead</span>
+      <h3>Grow Charity sector Imperial revenue with better packages</h3>
+      <p>Charity sector currently averages only £9.7k/booking despite 6+ Imperial bookings. Better dinner packages, clear menus and a charity-focused case study/testimonial could raise avg spend significantly — particularly given these bookers go direct.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+  function togglePlan(el) { el.classList.toggle('open'); }
+</script>
+</body>
+</html>
